@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restaurant Neptun</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f8f5ee;
+  color: #26372e;
+}
+header {
+  background: #1d302c;
+  color: white;
+  text-align: center;
+  padding: 65px 20px;
+}
+h1 {
+  font-family: Georgia, serif;
+  font-size: 48px;
+}
+main {
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 20px;
+}
+button {
+  background: #836143;
+  color: white;
+  border: none;
+  padding: 15px 22px;
+  margin: 5px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+section {
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  margin-top: 20px;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Restaurant Neptun</h1>
+<p>To konsepter. Én restaurant.</p>
+<p>Etterstad videregående skole</p>
+</header>
+
+<main>
+<h2>Velkommen til Restaurant Neptun</h2>
+
+<button onclick="vis('bistro')">Neptun Bistro</button>
+<button onclick="vis('restaurant')">Restaurant Neptun</button>
+<button onclick="vis('catering')">Catering</button>
+
+<section id="innhold">
+<h2>Velkommen!</h2>
+<p>Velg et av våre konsepter ovenfor.</p>
+</section>
+</main>
+
+<script>
+function vis(valg) {
+  const innhold = document.getElementById("innhold");
+
+  if (valg === "bistro") {
+    innhold.innerHTML =
+      "<h2>Neptun Bistro</h2><p>Vg1 Restaurant- og matfag</p><p>Her kommer meny og bordbestilling.</p>";
+  }
+
+  if (valg === "restaurant") {
+    innhold.innerHTML =
+      "<h2>Restaurant Neptun</h2><p>Vg2 Kokk- og servitørfag</p><p>Her kommer meny og bordbestilling.</p>";
+  }
+
+  if (valg === "catering") {
+    innhold.innerHTML =
+      "<h2>Catering i kantinen</h2><p>Her kommer cateringmenyer, priser og bestilling.</p>";
+  }
+}
+</script>
+
+</body>
+</html>
