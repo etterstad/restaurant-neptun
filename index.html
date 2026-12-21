@@ -3,44 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Restaurant Neptun</title>
+<title>Restaurant Neptun | Etterstad</title>
 <style>
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f8f5ee;
-  color: #26372e;
-}
-header {
-  background: #1d302c;
-  color: white;
-  text-align: center;
-  padding: 65px 20px;
-}
-h1 {
-  font-family: Georgia, serif;
-  font-size: 48px;
-}
-main {
-  max-width: 900px;
-  margin: 40px auto;
-  padding: 20px;
-}
-button {
-  background: #836143;
-  color: white;
-  border: none;
-  padding: 15px 22px;
-  margin: 5px;
-  border-radius: 6px;
-  cursor: pointer;
-}
-section {
-  background: white;
-  padding: 30px;
-  border-radius: 12px;
-  margin-top: 20px;
-}
+* { box-sizing: border-box; }
+body { margin:0; background:#f8f5ee; color:#26372e; font-family:Arial,sans-serif; }
+header { background:#1d302c; color:white; text-align:center; padding:55px 20px; }
+h1,h2,h3 { font-family:Georgia,serif; }
+h1 { font-size:clamp(36px,6vw,58px); margin:10px 0; }
+main { max-width:1050px; margin:auto; padding:25px 18px; }
+nav { display:flex; flex-wrap:wrap; gap:10px; margin:25px 0; }
+button { background:#836143; color:white; border:0; border-radius:7px;
+padding:12px 18px; cursor:pointer; font-size:15px; }
+button:hover { background:#63462e; }
+button:disabled { opacity:.5; }
+.card { background:white; border-radius:12px; padding:25px; margin:15px 0; }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+label { display:block; margin:14px 0 5px; font-weight:bold; }
+input,select,textarea { width:100%; padding:11px; border:1px solid #aaa;
+border-radius:6px; font:inherit; }
+textarea { min-height:85px; }
+.hidden { display:none; }
+.notice { background:#fff0c7; padding:14px; border-radius:8px; }
+.menu { background:#f4ecdf; padding:18px; border-radius:8px; white-space:pre-line; }
+.item { border-bottom:1px solid #ddd; padding:15px 0; }
+@media(max-width:700px) { .grid { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -52,38 +38,308 @@ section {
 </header>
 
 <main>
-<h2>Velkommen til Restaurant Neptun</h2>
+<div class="notice">
+<strong>Testversjon:</strong> Bruk fiktive opplysninger.
+Bestillinger lagres bare i din egen nettleser.
+</div>
 
-<button onclick="vis('bistro')">Neptun Bistro</button>
-<button onclick="vis('restaurant')">Restaurant Neptun</button>
-<button onclick="vis('catering')">Catering</button>
+<nav>
+<button onclick="vis('bistro')">Neptun Bistro · Vg1</button>
+<button onclick="vis('neptun')">Restaurant Neptun · Vg2</button>
+<button onclick="vis('catering')">Catering i kantinen</button>
+<button onclick="vis('admin')">Lærerpanel (demo)</button>
+</nav>
 
-<section id="innhold">
-<h2>Velkommen!</h2>
-<p>Velg et av våre konsepter ovenfor.</p>
+<section id="restaurant" class="grid">
+<div class="card">
+<h2 id="restaurantnavn">Neptun Bistro</h2>
+<p id="beskrivelse"></p>
+
+<label>Velg restaurantdag</label>
+<select id="dag" onchange="oppdaterMeny()"></select>
+
+<label>Antall gjester</label>
+<input id="antall" type="number" min="1" max="30" value="2">
+
+<h3>Ukens meny</h3>
+<div id="meny" class="menu"></div>
+</div>
+
+<div class="card">
+<h2>Bestill bord</h2>
+<form id="bordskjema">
+<label>Navn</label>
+<input id="navn" required>
+<label>E-post</label>
+<input id="epost" type="email" required>
+<label>Telefon</label>
+<input id="telefon">
+<label>Kommentar</label>
+<textarea id="kommentar"></textarea>
+<button>Send bordforespørsel</button>
+</form>
+<p id="bordmelding"></p>
+</div>
 </section>
+
+<section id="catering" class="hidden">
+<div class="grid">
+<div class="card">
+<h2>Catering i kantinen</h2>
+<p>Se tilgjengelige menyer og priser.</p>
+<label>Velg tilbud</label>
+<select id="tilbud" onchange="visTilbud()"></select>
+<div id="tilbudstekst" class="menu"></div>
+</div>
+
+<div class="card">
+<h2>Bestill catering</h2>
+<form id="cateringskjema">
+<label>Ønsket dato</label>
+<input id="cateringdato" type="date" required>
+<label>Antall personer</label>
+<input id="personer" type="number" min="1" value="10" required>
+<label>Kontaktperson</label>
+<input id="kontakt" required>
+<label>E-post</label>
+<input id="kontaktEpost" type="email" required>
+<label>Kommentar</label>
+<textarea id="cateringkommentar"></textarea>
+<button>Send cateringforespørsel</button>
+</form>
+<p id="cateringmelding"></p>
+</div>
+</div>
+</section>
+
+<section id="admin" class="hidden">
+<div class="grid">
+<div class="card">
+<h2>Legg inn restaurantdag</h2>
+<form id="dagskjema">
+<label>Konsept</label>
+<select id="konsept">
+<option value="bistro">Neptun Bistro · Vg1</option>
+<option value="neptun">Restaurant Neptun · Vg2</option>
+</select>
+<label>Dato</label>
+<input id="nydato" type="date" required>
+<label>Klokkeslett</label>
+<input id="klokke" type="time" value="12:00" required>
+<label>Maks antall gjester</label>
+<input id="kapasitet" type="number" min="1" value="30" required>
+<label>Meny og pris</label>
+<textarea id="nymeny"></textarea>
+<button>Legg til restaurantdag</button>
+</form>
+</div>
+
+<div class="card">
+<h2>Legg inn cateringtilbud</h2>
+<form id="tilbudsskjema">
+<label>Navn på tilbud</label>
+<input id="tilbudsnavn" required>
+<label>Meny</label>
+<textarea id="tilbudsmeny" required></textarea>
+<label>Pris per person (kr)</label>
+<input id="pris" type="number" min="0" required>
+<button>Legg til cateringtilbud</button>
+</form>
+</div>
+</div>
+
+<div class="card">
+<h2>Restaurantdager</h2>
+<div id="dagsliste"></div>
+</div>
+
+<div class="card">
+<h2>Bestillingsforespørsler</h2>
+<div id="bestillinger"></div>
+</div>
+</section>
+
+<p style="color:#66736b;font-size:13px">
+Dette er en demonstrasjon uten felles database, e-postutsendelse
+eller sikker lærerinnlogging. Ikke bruk ekte personopplysninger.
+</p>
 </main>
 
 <script>
-function vis(valg) {
-  const innhold = document.getElementById("innhold");
+const $ = id => document.getElementById(id);
+const nøkkel = "neptun-test-v1";
 
-  if (valg === "bistro") {
-    innhold.innerHTML =
-      "<h2>Neptun Bistro</h2><p>Vg1 Restaurant- og matfag</p><p>Her kommer meny og bordbestilling.</p>";
-  }
+let data = JSON.parse(localStorage.getItem(nøkkel) || "null") || {
+  dager: [],
+  tilbud: [],
+  bestillinger: []
+};
 
-  if (valg === "restaurant") {
-    innhold.innerHTML =
-      "<h2>Restaurant Neptun</h2><p>Vg2 Kokk- og servitørfag</p><p>Her kommer meny og bordbestilling.</p>";
-  }
+let valgtKonsept = "bistro";
 
-  if (valg === "catering") {
-    innhold.innerHTML =
-      "<h2>Catering i kantinen</h2><p>Her kommer cateringmenyer, priser og bestilling.</p>";
-  }
+function lagre() {
+  localStorage.setItem(nøkkel, JSON.stringify(data));
 }
-</script>
 
+function vis(side) {
+  $("restaurant").classList.toggle("hidden",
+    side !== "bistro" && side !== "neptun");
+  $("catering").classList.toggle("hidden", side !== "catering");
+  $("admin").classList.toggle("hidden", side !== "admin");
+
+  if (side === "bistro" || side === "neptun") {
+    valgtKonsept = side;
+    $("restaurantnavn").textContent =
+      side === "bistro" ? "Neptun Bistro" : "Restaurant Neptun";
+    $("beskrivelse").textContent =
+      side === "bistro" ? "Vg1 Restaurant- og matfag" :
+      "Vg2 Kokk- og servitørfag";
+    oppdaterDager();
+  }
+  oppdater();
+}
+
+function oppdaterDager() {
+  $("dag").innerHTML = "";
+  data.dager.filter(d => d.konsept === valgtKonsept)
+    .forEach(d => {
+      let o = document.createElement("option");
+      o.value = d.id;
+      o.textContent = d.dato + " kl. " + d.klokke;
+      $("dag").appendChild(o);
+    });
+  oppdaterMeny();
+}
+
+function oppdaterMeny() {
+  let d = data.dager.find(x => String(x.id) === $("dag").value);
+  $("meny").textContent = d ? d.meny : "Ingen åpne restaurantdager ennå.";
+}
+
+function visTilbud() {
+  let t = data.tilbud.find(x => String(x.id) === $("tilbud").value);
+  $("tilbudstekst").textContent = t ?
+    t.meny + "\nPris: " + t.pris + " kr per person" :
+    "Ingen cateringtilbud er lagt inn ennå.";
+}
+
+function oppdater() {
+  $("tilbud").innerHTML = "";
+  data.tilbud.forEach(t => {
+    let o = document.createElement("option");
+    o.value = t.id;
+    o.textContent = t.navn;
+    $("tilbud").appendChild(o);
+  });
+  visTilbud();
+
+  $("dagsliste").innerHTML = "";
+  data.dager.forEach(d => {
+    let div = document.createElement("div");
+    div.className = "item";
+    div.textContent =
+      d.dato + " kl. " + d.klokke + " · " +
+      (d.konsept === "bistro" ? "Neptun Bistro" : "Restaurant Neptun") +
+      " · Kapasitet: " + d.kapasitet + " · " + d.meny;
+    $("dagsliste").appendChild(div);
+  });
+
+  $("bestillinger").innerHTML = "";
+  data.bestillinger.forEach(b => {
+    let div = document.createElement("div");
+    div.className = "item";
+    div.textContent =
+      b.type + " · " + b.navn + " · " + b.antall +
+      " personer · " + b.dato + " · " + b.status + " ";
+
+    if (b.status === "Venter") {
+      ["Godkjent", "Avslått"].forEach(status => {
+        let knapp = document.createElement("button");
+        knapp.textContent = status;
+        knapp.onclick = () => {
+          b.status = status;
+          lagre();
+          oppdater();
+        };
+        div.appendChild(knapp);
+      });
+    }
+    $("bestillinger").appendChild(div);
+  });
+}
+
+$("dagskjema").onsubmit = e => {
+  e.preventDefault();
+  data.dager.push({
+    id: Date.now(),
+    konsept: $("konsept").value,
+    dato: $("nydato").value,
+    klokke: $("klokke").value,
+    kapasitet: Number($("kapasitet").value),
+    meny: $("nymeny").value
+  });
+  lagre();
+  $("dagskjema").reset();
+  oppdater();
+  oppdaterDager();
+};
+
+$("tilbudsskjema").onsubmit = e => {
+  e.preventDefault();
+  data.tilbud.push({
+    id: Date.now(),
+    navn: $("tilbudsnavn").value,
+    meny: $("tilbudsmeny").value,
+    pris: Number($("pris").value)
+  });
+  lagre();
+  $("tilbudsskjema").reset();
+  oppdater();
+};
+
+$("bordskjema").onsubmit = e => {
+  e.preventDefault();
+  let d = data.dager.find(x => String(x.id) === $("dag").value);
+  if (!d) {
+    alert("Velg en restaurantdag først.");
+    return;
+  }
+  data.bestillinger.push({
+    type: d.konsept === "bistro" ? "Neptun Bistro" : "Restaurant Neptun",
+    navn: $("navn").value,
+    antall: Number($("antall").value),
+    dato: d.dato,
+    status: "Venter"
+  });
+  lagre();
+  $("bordmelding").textContent =
+    "Forespørselen er registrert i denne nettleseren (demo).";
+  $("bordskjema").reset();
+  oppdater();
+};
+
+$("cateringskjema").onsubmit = e => {
+  e.preventDefault();
+  let t = data.tilbud.find(x => String(x.id) === $("tilbud").value);
+  if (!t) {
+    alert("Ingen cateringtilbud er tilgjengelige.");
+    return;
+  }
+  data.bestillinger.push({
+    type: "Catering: " + t.navn,
+    navn: $("kontakt").value,
+    antall: Number($("personer").value),
+    dato: $("cateringdato").value,
+    status: "Venter"
+  });
+  lagre();
+  $("cateringmelding").textContent =
+    "Forespørselen er registrert i denne nettleseren (demo).";
+  $("cateringskjema").reset();
+  oppdater();
+};
+
+vis("bistro");
+</script>
 </body>
 </html>
